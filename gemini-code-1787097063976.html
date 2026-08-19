@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEST MOTORRAD</title>
+    <style>
+        /* СТИЛІ WEST MOTORRAD */
+        :root {
+            --bg-dark: #0d0d0d;
+            --bg-card: #181818;
+            --primary-red: #e61c24;
+            --text-white: #ffffff;
+            --text-gray: #a0a0a0;
+            --border-color: #2a2a2a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-white); line-height: 1.6; padding-bottom: 40px; }
+
+        /* ШАПКА */
+        header {
+            background-color: rgba(13, 13, 13, 0.95);
+            position: sticky; top: 0; width: 100%; z-index: 1000;
+            border-bottom: 2px solid var(--primary-red); padding: 12px 15px;
+        }
+
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo-text { font-size: 1.3rem; font-weight: 900; letter-spacing: 1px; color: var(--text-white); text-transform: uppercase; }
+        .logo-text span { color: var(--primary-red); }
+
+        /* БАНЕР / ГОЛОВНА */
+        .hero {
+            padding: 50px 20px 30px; text-align: center;
+            background: linear-gradient(180deg, rgba(23,23,23,1) 0%, rgba(13,13,13,1) 100%);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .hero h1 { font-size: 2rem; text-transform: uppercase; margin-bottom: 10px; }
+        .hero p { color: var(--text-gray); font-size: 0.95rem; margin-bottom: 20px; }
+
+        /* ЗАГОЛОВКИ СЕКЦІЙ */
+        .section-title { text-align: center; font-size: 1.5rem; text-transform: uppercase; margin: 35px 0 20px; letter-spacing: 1px; }
+        .section-title::after { content: ''; display: block; width: 50px; height: 3px; background: var(--primary-red); margin: 8px auto 0; }
+
+        /* КАТАЛОГ */
+        .catalog-container {
+            max-width: 1200px; margin: 0 auto; padding: 0 15px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px;
+        }
+
+        .bike-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+        .bike-card img { width: 100%; height: 180px; object-fit: cover; }
+        .bike-info { padding: 15px; }
+        .bike-info h3 { font-size: 1.2rem; margin-bottom: 5px; }
+        .bike-price { color: var(--primary-red); font-size: 1.1rem; font-weight: bold; margin-bottom: 10px; }
+        .bike-info p { color: var(--text-gray); font-size: 0.85rem; margin-bottom: 12px; }
+
+        /* КНОПКИ */
+        .btn {
+            display: inline-block; background-color: var(--primary-red); color: var(--text-white);
+            padding: 10px 20px; text-decoration: none; font-weight: bold; text-transform: uppercase;
+            border-radius: 4px; border: none; cursor: pointer; font-size: 0.9rem; width: 100%; text-align: center;
+        }
+
+        .btn-admin { background: transparent; border: 1px solid var(--primary-red); color: var(--primary-red); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        /* КОНТАКТИ */
+        .contacts-section { background-color: var(--bg-card); padding: 30px 20px; margin-top: 40px; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
+        .contact-links { display: flex; flex-direction: column; gap: 12px; max-width: 400px; margin: 0 auto; }
+        .contact-link { display: flex; align-items: center; justify-content: center; padding: 12px; background: #222; color: #fff; text-decoration: none; border-radius: 6px; border: 1px solid var(--border-color); font-weight: bold; }
+        .contact-link.phone { border-color: var(--primary-red); color: var(--primary-red); }
+        .contact-link.telegram { border-color: #0088cc; color: #0088cc; }
+        .contact-link.tiktok { border-color: #ff0050; color: #ffffff; }
+
+        /* АДМІН ПАНЕЛЬ */
+        .hidden { display: none !important; }
+        .admin-panel { background: #141414; border: 1px solid var(--primary-red); padding: 20px; margin: 20px 15px; border-radius: 8px; }
+        .admin-panel input, .admin-panel textarea { width: 100%; padding: 10px; margin-bottom: 10px; background: var(--bg-dark); border: 1px solid var(--border-color); color: #fff; border-radius: 4px; }
+
+        footer { text-align: center; padding: 20px; color: var(--text-gray); font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <!-- ШАПКА -->
+    <header>
+        <div class="nav-container">
+            <div class="logo-text">WEST <span>MOTORRAD</span></div>
+            <button id="admin-toggle-btn" class="btn-admin" onclick="toggleAdminPrompt()">Вхід Admin</button>
+        </div>
+    </header>
+
+    <!-- ГОЛОВНА СЕКЦІЯ -->
+    <section class="hero">
+        <h1>WEST MOTORRAD</h1>
+        <p>Продаж та підбір мотоциклів преміум-класу</p>
+        <a href="#catalog" class="btn" style="width: auto;">Переглянути каталог</a>
+    </section>
+
+    <!-- АДМІН ПАНЕЛЬ -->
+    <div id="admin-panel" class="admin-panel hidden">
+        <h3 style="color: var(--primary-red); margin-bottom: 15px;">Панель Адміністратора</h3>
+        
+        <!-- Форма додавання мотоцикла -->
+        <form id="add-bike-form">
+            <h4 style="margin-bottom: 10px;">Додати мотоцикл</h4>
+            <input type="text" id="bike-name" placeholder="Назва (напр. Yamaha R1)" required>
+            <input type="text" id="bike-price" placeholder="Ціна (напр. $12,500)" required>
+            <input type="url" id="bike-img" placeholder="URL фотографія" required>
+            <textarea id="bike-desc" placeholder="Опис мотоцикла" rows="2" required></textarea>
+            <button type="submit" class="btn">Опублікувати для всіх</button>
+        </form>
+
+        <hr style="margin: 20px 0; border-color: var(--border-color);">
+
+        <!-- Налаштування контактів -->
+        <div>
+            <h4 style="margin-bottom: 10px;">Налаштування контактів</h4>
+            <input type="text" id="edit-phone" placeholder="Номер телефону (напр. +380970000000)">
+            <input type="text" id="edit-telegram" placeholder="Ссылка Telegram (напр. https://t.me/yourname)">
+            <input type="text" id="edit-tiktok" placeholder="Ссылка TikTok (напр. https://tiktok.com/@yourname)">
+            <button onclick="saveContacts()" class="btn" style="background: #333;">Оновити контакти</button>
+        </div>
+
+        <button onclick="logoutAdmin()" class="btn" style="background: #555; margin-top: 15px;">Вийти з адмінки</button>
+    </div>
+
+    <!-- КАТАЛОГ -->
+    <section id="catalog">
+        <h2 class="section-title">Каталог</h2>
+        <div class="catalog-container" id="catalog-list">
+            <p style="text-align:center; color: var(--text-gray);">Завантаження даних...</p>
+        </div>
+    </section>
+
+    <!-- КОНТАКТИ -->
+    <section class="contacts-section" id="contacts">
+        <h2 class="section-title">Контакти</h2>
+        <p style="text-align: center; color: var(--text-gray); margin-bottom: 20px;">
+            Пишіть або телефонуйте — допоможемо підібрати мотоцикл.
+        </p>
+        <div class="contact-links">
+            <a href="#" id="link-phone" class="contact-link phone">📞 +38 (000) 000-00-00</a>
+            <a href="#" id="link-telegram" class="contact-link telegram" target="_blank">💬 Telegram</a>
+            <a href="#" id="link-tiktok" class="contact-link tiktok" target="_blank">🎵 TikTok</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 WEST MOTORRAD. Всі права захищені.</p>
+    </footer>
+
+    <script>
+        // Пароль для входу в адмінку
+        const ADMIN_PASS = "Samsung_fold5";
+        
+        // Вставлений Secret Key
+        const JSONBIN_SECRET_KEY = "$2a$10$D/HSnhKl73aZzZHIQAX8A.G68dU3DdRqUsCVd.sojKc.8V8LWdt0S"; 
+        const BIN_ID = localStorage.getItem('wm_bin_id') || "";
+
+        let siteData = {
+            bikes: [
+                {
+                    id: 1,
+                    name: "Yamaha YZF-R1",
+                    price: "$12,500",
+                    img: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=600&q=80",
+                    desc: "998 куб. см | 200 к.с. | Спортбайк"
+                }
+            ],
+            contacts: {
+                phone: "+380000000000",
+                phoneText: "+38 (000) 000-00-00",
+                telegram: "https://t.me/",
+                tiktok: "https://tiktok.com/"
+            }
+        };
+
+        let isAdmin = localStorage.getItem('wm_is_admin') === 'true';
+
+        // Завантаження даних з хмари
+        async function loadData() {
+            if (!BIN_ID) {
+                await createBin();
+                return;
+            }
+            try {
+                const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+                    headers: { 'X-Master-Key': JSONBIN_SECRET_KEY }
+                });
+                const result = await res.json();
+                if (result.record) {
+                    siteData = result.record;
+                    renderAll();
+                }
+            } catch (e) {
+                console.error("Помилка завантаження даних:", e);
+            }
+        }
+
+        // Автоматичне створення онлайн-сховища
+        async function createBin() {
+            try {
+                const res = await fetch('https://api.jsonbin.io/v3/b', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': JSONBIN_SECRET_KEY,
+                        'X-Bin-Private': 'false'
+                    },
+                    body: JSON.stringify(siteData)
+                });
+                const result = await res.json();
+                if (result.metadata && result.metadata.id) {
+                    localStorage.setItem('wm_bin_id', result.metadata.id);
+                    location.reload();
+                }
+            } catch (e) {
+                alert("Помилка підключення до онлайн-бази!");
+            }
+        }
+
+        // Збереження оновлень у хмару
+        async function saveData() {
+            const currentBinId = localStorage.getItem('wm_bin_id');
+            if (!currentBinId) return;
+
+            try {
+                await fetch(`https://api.jsonbin.io/v3/b/${currentBinId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Master-Key': JSONBIN_SECRET_KEY
+                    },
+                    body: JSON.stringify(siteData)
+                });
+                renderAll();
+            } catch (e) {
+                alert("Помилка збереження даних у хмару!");
+            }
+        }
+
+        function renderAll() {
+            // Відображення контактів
+            const phoneEl = document.getElementById('link-phone');
+            phoneEl.href = "tel:" + siteData.contacts.phone;
+            phoneEl.innerText = "📞 " + (siteData.contacts.phoneText || siteData.contacts.phone);
+            document.getElementById('link-telegram').href = siteData.contacts.telegram;
+            document.getElementById('link-tiktok').href = siteData.contacts.tiktok;
+
+            document.getElementById('edit-phone').value = siteData.contacts.phoneText || siteData.contacts.phone;
+            document.getElementById('edit-telegram').value = siteData.contacts.telegram;
+            document.getElementById('edit-tiktok').value = siteData.contacts.tiktok;
+
+            // Відображення каталогу
+            const container = document.getElementById('catalog-list');
+            container.innerHTML = '';
+            
+            if(!siteData.bikes || siteData.bikes.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color: var(--text-gray);">Каталог порожній.</p>';
+                return;
+            }
+
+            siteData.bikes.forEach((bike, index) => {
+                container.innerHTML += `
+                    <div class="bike-card">
+                        <img src="${bike.img}" alt="${bike.name}">
+                        <div class="bike-info">
+                            <h3>${bike.name}</h3>
+                            <div class="bike-price">${bike.price}</div>
+                            <p>${bike.desc}</p>
+                            <a href="#contacts" class="btn">Замовити</a>
+                            ${isAdmin ? `<button onclick="deleteBike(${index})" class="btn" style="background:#a00; margin-top:8px;">Видалити</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Збереження контактів
+        function saveContacts() {
+            const phoneInput = document.getElementById('edit-phone').value;
+            siteData.contacts = {
+                phone: phoneInput.replace(/[^0-9+]/g, ''),
+                phoneText: phoneInput,
+                telegram: document.getElementById('edit-telegram').value,
+                tiktok: document.getElementById('edit-tiktok').value
+            };
+            saveData();
+            alert("Контакти успішно оновлено для всіх відвідувачів!");
+        }
+
+        // Додавання мотоцикла
+        document.getElementById('add-bike-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            siteData.bikes.push({
+                id: Date.now(),
+                name: document.getElementById('bike-name').value,
+                price: document.getElementById('bike-price').value,
+                img: document.getElementById('bike-img').value,
+                desc: document.getElementById('bike-desc').value
+            });
+            saveData();
+            e.target.reset();
+            alert("Мотоцикл опубліковано!");
+        });
+
+        // Видалення мотоцикла
+        function deleteBike(index) {
+            if (confirm("Видалити цей мотоцикл у всіх користувачів?")) {
+                siteData.bikes.splice(index, 1);
+                saveData();
+            }
+        }
+
+        // Авторизація
+        function toggleAdminPrompt() {
+            if (isAdmin) {
+                document.getElementById('admin-panel').classList.toggle('hidden');
+                return;
+            }
+            let pass = prompt("Введіть ключ доступу:");
+            if (pass === ADMIN_PASS) {
+                isAdmin = true;
+                localStorage.setItem('wm_is_admin', 'true');
+                updateAdminView();
+                alert("Успішний вхід в адмінку!");
+            } else if (pass !== null) {
+                alert("Невірний ключ доступу!");
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            localStorage.setItem('wm_is_admin', 'false');
+            updateAdminView();
+        }
+
+        function updateAdminView() {
+            const panel = document.getElementById('admin-panel');
+            const btn = document.getElementById('admin-toggle-btn');
+            if (isAdmin) {
+                panel.classList.remove('hidden');
+                btn.innerText = "Панель";
+            } else {
+                panel.classList.add('hidden');
+                btn.innerText = "Вхід Admin";
+            }
+            renderAll();
+        }
+
+        // Запуск під час відкриття сторінки
+        loadData();
+        updateAdminView();
+    </script>
+</body>
+</html>
